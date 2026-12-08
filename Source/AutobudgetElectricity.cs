@@ -121,9 +121,12 @@ namespace Autobudget
                 Building bld = bm.m_buildings.m_buffer[(int)n];
                 if ((bld.m_flags & Building.Flags.Active) == 0) continue;
 
-                if (bld.Info.m_buildingAI.GetType() == typeof(LandfillSiteAI))
+                // "is" instead of an exact type check, so subclasses such as the
+                // Waste Processing Complex (UltimateRecyclingPlantAI) are included
+                LandfillSiteAI ai = bld.Info.m_buildingAI as LandfillSiteAI;
+                if (ai != null)
                 {
-                    result += ((LandfillSiteAI)bld.Info.m_buildingAI).GetElectricityRate(n, ref bld);
+                    result += ai.GetElectricityRate(n, ref bld);
                 }
             }
 

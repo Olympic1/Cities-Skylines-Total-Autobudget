@@ -66,9 +66,10 @@ namespace Autobudget
                 Building bld = bm.m_buildings.m_buffer[(int)n];
                 if ((bld.m_flags & Building.Flags.Active) == 0) continue;
 
-                if (bld.Info.m_buildingAI.GetType() == typeof(LandfillSiteAI))
+                // Includes subclasses such as the Waste Processing Complex (UltimateRecyclingPlantAI)
+                LandfillSiteAI ai = bld.Info.m_buildingAI as LandfillSiteAI;
+                if (ai != null)
                 {
-                    LandfillSiteAI ai = (LandfillSiteAI)bld.Info.m_buildingAI;
                     if (ai.m_electricityProduction > 0 || ai.m_materialProduction > 0) // If inceneration plant or recycling center
                     {
                         if (ai.m_garbageCapacity > 0 && ai.GetGarbageAmount(n, ref bld) * 100 / ai.m_garbageCapacity > MaximumGarbageAmount)
@@ -80,7 +81,10 @@ namespace Autobudget
                 }
             }
 
-            setBudget(getBudgetForVehicles(typeof(LandfillSiteAI), 1, 50, BudgetMaxValue));
+            int landfillBudget = getBudgetForVehicles(typeof(LandfillSiteAI), 1, 50, BudgetMaxValue);
+            int complexBudget = getBudgetForVehicles(typeof(UltimateRecyclingPlantAI), 1, 50, BudgetMaxValue);
+
+            setBudget(System.Math.Max(landfillBudget, complexBudget));
         }
     }
 }
