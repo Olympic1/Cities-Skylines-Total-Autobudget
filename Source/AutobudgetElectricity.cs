@@ -97,9 +97,8 @@ namespace Autobudget
 
             if (newBudget == BudgetMaxValue && PauseWhenBudgetTooHigh && !isPausedRecently)
             {
-                Helper.SetPause();
                 isPausedRecently = true;
-                Singleton<InfoManager>.instance.SetCurrentMode(InfoManager.InfoMode.Electricity, InfoManager.SubInfoMode.Default);
+                Helper.PauseAndShowInfoMode(InfoManager.InfoMode.Electricity);
             }
 
             if (newBudget < BudgetMaxValue)

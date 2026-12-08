@@ -355,20 +355,28 @@ namespace Autobudget
             UIPanel budgetPanel = getBudgetPanel();
             if (budgetPanel != null)
             {
-                SimulationManager sm = Singleton<SimulationManager>.instance;
                 AutobudgetObjectsContainer c = Singleton<AutobudgetManager>.instance.container;
 
                 freezeUI = true;
                 foreach (AutobudgetBase obj in c.AllAutobudgetObjects)
                 {
+                    // Heating has no budget item of its own
+                    if (string.IsNullOrEmpty(obj.GetBudgetItemName())) continue;
+
                     UIComponent budgetItem = budgetPanel.Find(obj.GetBudgetItemName());
                     if (budgetItem != null)
                     {
-                        UISlider slider = budgetItem.Find<UISlider>(sm.m_isNightTime ? "NightSlider" : "DaySlider");
-                        int updatedValue = Singleton<EconomyManager>.instance.GetBudget(obj.GetService(), obj.GetSubService(), sm.m_isNightTime);
-                        if (slider.value != updatedValue)
+                        // Autobudget sets the day and the night budget, so update both sliders
+                        foreach (bool isNight in new bool[] { false, true })
                         {
-                            slider.value = updatedValue;
+                            UISlider slider = budgetItem.Find<UISlider>(isNight ? "NightSlider" : "DaySlider");
+                            if (slider == null) continue;
+
+                            int updatedValue = Singleton<EconomyManager>.instance.GetBudget(obj.GetService(), obj.GetSubService(), isNight);
+                            if (slider.value != updatedValue)
+                            {
+                                slider.value = updatedValue;
+                            }
                         }
                     }
                 }

@@ -6,12 +6,21 @@ namespace Autobudget
 {
     public static class Helper
     {
-        public static void SetPause()
+        // May be called from the simulation thread: the work is done on the main thread
+        public static void PauseAndShowInfoMode(InfoManager.InfoMode infoMode)
         {
-            if (Singleton<SimulationManager>.exists)
+            MainThread.Enqueue(delegate
             {
-                Singleton<SimulationManager>.instance.SimulationPaused = true;
-            }
+                if (Singleton<SimulationManager>.exists)
+                {
+                    Singleton<SimulationManager>.instance.SimulationPaused = true;
+                }
+
+                if (Singleton<InfoManager>.exists)
+                {
+                    Singleton<InfoManager>.instance.SetCurrentMode(infoMode, InfoManager.SubInfoMode.Default);
+                }
+            });
         }
 
         public static IEnumerable<ushort> ServiceBuildingNs(ItemClass.Service service)

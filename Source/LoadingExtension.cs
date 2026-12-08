@@ -15,6 +15,9 @@ namespace Autobudget
 
         public override void OnLevelUnloading()
         {
+            // Drop queued UI updates of the game that is being unloaded
+            MainThread.Clear();
+
             Singleton<AutobudgetManager>.instance.ReadValuesFromFile();
             Mod.UpdateUI();
             BudgetControlsManager.ResetUI();

@@ -56,8 +56,12 @@ namespace Autobudget
                 Debug.Log(Mod.LogMsgPrefix + "load error: " + ex.Message);
             }
 
-            Mod.UpdateUI();
-            BudgetControlsManager.UpdateControls();
+            // OnLoadData does not run on the main thread: update the UI from there
+            MainThread.Enqueue(delegate
+            {
+                Mod.UpdateUI();
+                BudgetControlsManager.UpdateControls();
+            });
         }
 
         public void OnSaveData()

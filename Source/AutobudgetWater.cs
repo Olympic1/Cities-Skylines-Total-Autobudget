@@ -202,9 +202,8 @@ namespace Autobudget
             // Pause if the water budget is too high
             if (newBudget >= BudgetMaxValue && PauseWhenBudgetTooHigh && !isPausedRecently)
             {
-                Helper.SetPause();
                 isPausedRecently = true;
-                Singleton<InfoManager>.instance.SetCurrentMode(InfoManager.InfoMode.Water, InfoManager.SubInfoMode.Default);
+                Helper.PauseAndShowInfoMode(InfoManager.InfoMode.Water);
             }
 
             // If the water budget drops, reset the "resently paused" flag
