@@ -113,7 +113,8 @@ namespace Autobudget
         }
 
         protected int getBudgetForVehicles(Type AIType, int vehiclesExcessNum, int minBudget, int maxBudget,
-            bool isSecondary = false, ItemClass.Service bldService = ItemClass.Service.None)
+            bool isSecondary = false, ItemClass.Service bldService = ItemClass.Service.None,
+            Func<BuildingAI, bool> bldFilter = null)
         {
             if (!Singleton<BuildingManager>.exists) return 100;
 
@@ -134,7 +135,7 @@ namespace Autobudget
                 Building bld = bm.m_buildings.m_buffer[(int)n];
                 if ((bld.m_flags & Building.Flags.Active) == 0) continue;
 
-                if (bld.Info.m_buildingAI.GetType() == AIType)
+                if (bld.Info.m_buildingAI.GetType() == AIType && (bldFilter == null || bldFilter(bld.Info.m_buildingAI)))
                 {
                     int normalVehicleCapacity = VehiclesHelper.GetNormalVehicleCapacity(ref bld, isSecondary);
                     int currentVehicleCapacity = (productionRate * normalVehicleCapacity + 99) / 100;

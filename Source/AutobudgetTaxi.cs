@@ -75,12 +75,9 @@ namespace Autobudget
                 {
                     taxiStandCount++;
                 }
-                else if (bld.Info.m_buildingAI is DepotAI)
+                else if (bld.Info.m_buildingAI.GetType() == typeof(DepotAI) && isTaxiDepot(bld.Info.m_buildingAI))
                 {
-                    if ((bld.Info.m_buildingAI as DepotAI).m_transportInfo.m_transportType == TransportInfo.TransportType.Taxi)
-                    {
-                        taxiDepotCount++;
-                    }
+                    taxiDepotCount++;
                 }
             }
 
@@ -88,7 +85,17 @@ namespace Autobudget
 
             int buffer = TargetNumberOfVehiclesWaitingAtDepot + taxiStandCount * TargetNumberOfVehiclesWaitingAtStand / taxiDepotCount;
 
-            setBudget(getBudgetForVehicles(typeof(DepotAI), buffer, 50, BudgetMaxValue));
+            // Only taxi depots: bus, tram, trolleybus etc. depots are DepotAI as well, and
+            // used to be included in the taxi budget calculation
+            setBudget(getBudgetForVehicles(typeof(DepotAI), buffer, 50, BudgetMaxValue, false, ItemClass.Service.None, isTaxiDepot));
+        }
+
+        private static bool isTaxiDepot(BuildingAI ai)
+        {
+            DepotAI depot = ai as DepotAI;
+            return depot != null
+                && depot.m_transportInfo != null
+                && depot.m_transportInfo.m_transportType == TransportInfo.TransportType.Taxi;
         }
     }
 }
