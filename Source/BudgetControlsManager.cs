@@ -224,14 +224,21 @@ namespace Autobudget
                             UIPanel budgetItem = container.Find<UIPanel>(obj.GetBudgetItemName());
                             if (budgetItem != null)
                             {
+                                string itemName = obj.GetBudgetItemName();
                                 AutobudgetItemPanel autobudgetPanel = budgetItem.AddUIComponent<AutobudgetItemPanel>();
-                                autobudgetPanel.SetName(obj.GetBudgetItemName());
+                                autobudgetPanel.SetName(itemName);
                                 autobudgetPanel.isChecked = obj.Enabled;
                                 autobudgetPanel.SetCheckCallback(delegate(bool isChecked)
                                 {
                                     if (!freezeUI)
                                     {
-                                        obj.Enabled = isChecked;
+                                        // Look the object up when the checkbox changes: the reset buttons in
+                                        // the options replace the container, so a captured object can be stale
+                                        AutobudgetBase current = Singleton<AutobudgetManager>.instance.container.FindByBudgetItemName(itemName);
+                                        if (current != null)
+                                        {
+                                            current.Enabled = isChecked;
+                                        }
                                         Mod.UpdateUI();
                                     }
                                 });

@@ -65,6 +65,8 @@ namespace Autobudget
         private UISlider UI_Taxi_DepotVehiclesExcessNum;
         private UISlider UI_Taxi_StandVehiclesExcessNum;
 
+        private UICheckBox UI_CreateControlsOnBudgetPanel;
+
         public string Name
         {
             get { return ModNameEng; }
@@ -152,6 +154,11 @@ namespace Autobudget
             UI_Taxi_MaxBudget.value = c.AutobudgetTaxi.BudgetMaxValue;
             UI_Taxi_DepotVehiclesExcessNum.value = c.AutobudgetTaxi.TargetNumberOfVehiclesWaitingAtDepot;
             UI_Taxi_StandVehiclesExcessNum.value = c.AutobudgetTaxi.TargetNumberOfVehiclesWaitingAtStand;
+
+            if (UI_CreateControlsOnBudgetPanel != null)
+            {
+                UI_CreateControlsOnBudgetPanel.isChecked = c.IsCreateControlsOnBudgetPanel;
+            }
 
             freezeUI = false;
         }
@@ -538,7 +545,7 @@ namespace Autobudget
             #endregion
 
 
-            helper.AddCheckbox("Create controls on the budget panel", am.container.IsCreateControlsOnBudgetPanel, delegate (bool isChecked)
+            UI_CreateControlsOnBudgetPanel = (UICheckBox)helper.AddCheckbox("Create controls on the budget panel", am.container.IsCreateControlsOnBudgetPanel, delegate (bool isChecked)
             {
                 if (freezeUI) return;
                 am.container.IsCreateControlsOnBudgetPanel = isChecked;
@@ -555,11 +562,13 @@ namespace Autobudget
             {
                 am.ReadValuesFromFile();
                 TotalAutobudgetOptionsUpdateUI();
+                BudgetControlsManager.UpdateControls();
             });
             helper.AddButton("Reset to the mod default values", delegate ()
             {
                 am.ResetToDefaultValues();
                 TotalAutobudgetOptionsUpdateUI();
+                BudgetControlsManager.UpdateControls();
             });
             helper.AddSpace(20);
         }

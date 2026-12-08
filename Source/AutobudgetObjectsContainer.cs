@@ -64,6 +64,18 @@ namespace Autobudget
             AllAutobudgetObjects.Add(AutobudgetTaxi);
         }
 
+        public AutobudgetBase FindByBudgetItemName(string budgetItemName)
+        {
+            if (string.IsNullOrEmpty(budgetItemName)) return null;
+
+            foreach (AutobudgetBase obj in AllAutobudgetObjects)
+            {
+                if (obj.GetBudgetItemName() == budgetItemName) return obj;
+            }
+
+            return null;
+        }
+
         public static AutobudgetObjectsContainer CreateFromFile()
         {
             string path = getOptionsFilePath();
