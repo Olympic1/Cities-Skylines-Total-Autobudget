@@ -71,12 +71,20 @@ namespace Autobudget
         {
             if (newBudget == -1) return;
 
-            SimulationManager sm = Singleton<SimulationManager>.instance;
+            // Set the day and the night budget to the same value. If only the budget of the
+            // current period is set, the other one is stale at the day/night switch (e.g. at 6:00),
+            // and the measured capacity (produced with the old period's budget) is then
+            // normalized with the wrong budget, so the new budget is calculated too low.
+            setBudget(newBudget, false);
+            setBudget(newBudget, true);
+        }
 
+        private void setBudget(int newBudget, bool isNight)
+        {
             // Set the budget sliders
             if (BudgetControlsManager.IsBudgetPanelVisible())
             {
-                UISlider slider = BudgetControlsManager.GetBudgetSlider(GetEconomyPanelContainerName(), GetBudgetItemName(), sm.m_isNightTime);
+                UISlider slider = BudgetControlsManager.GetBudgetSlider(GetEconomyPanelContainerName(), GetBudgetItemName(), isNight);
                 if (slider != null)
                 {
                     if (slider.value != newBudget)
@@ -87,7 +95,7 @@ namespace Autobudget
             }
 
             // Set the budget directly
-            Singleton<EconomyManager>.instance.SetBudget(GetService(), GetSubService(), newBudget, sm.m_isNightTime);
+            Singleton<EconomyManager>.instance.SetBudget(GetService(), GetSubService(), newBudget, isNight);
         }
 
         protected int getBudgetForVehicles(Type AIType, int vehiclesExcessNum, int minBudget, int maxBudget,

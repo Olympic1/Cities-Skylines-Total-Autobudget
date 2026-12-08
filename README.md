@@ -23,6 +23,8 @@ How to enable or disable autobudget for a particular service?
 - In the budget tab of the economy panel. There are checkboxes near every autotunable items.
 - In case you manually move a budget item slider, the autobudget for this item will be automatically disabled.
 
+While autobudget is enabled for a service, the day and night budgets of that service are set to the same value.
+
 All settings are stored in your game save file, so you can use different settings for each game.
 
 ## Detailed autobudget options
