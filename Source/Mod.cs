@@ -84,6 +84,8 @@ namespace Autobudget
                 if (current.isEnabled)
                 {
                     IUserMod[] instances = current.GetInstances<IUserMod>();
+                    if (instances == null || instances.Length == 0) continue;
+
                     MethodInfo method = instances[0].GetType().GetMethod("TotalAutobudgetOptionsUpdateUI", BindingFlags.Instance | BindingFlags.Public);
                     if (method != null)
                     {
