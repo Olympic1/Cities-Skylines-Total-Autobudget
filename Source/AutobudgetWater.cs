@@ -119,8 +119,11 @@ namespace Autobudget
 
             int waterStorageCapacity = dm.m_districts.m_buffer[0].GetWaterStorageCapacity();
             int waterStorageAmount = dm.m_districts.m_buffer[0].GetWaterStorageAmount();
-            int waterStorageRatio = waterStorageCapacity == 0 ? 0 : waterStorageAmount * 100 / waterStorageCapacity;
-            int bufferDecreaseDueToWaterStorage = (waterStorageRatio < TargetWaterStorageRatio) ? 0 : ((waterStorageRatio - 40) / 10);
+            int waterStorageRatio = waterStorageCapacity <= 0 ? 0 : (int)((long)waterStorageAmount * 100 / waterStorageCapacity);
+            // Decrease the buffer by 1 per 10% that the storage is filled above the target
+            // (this used a fixed 40% instead of the target, so the setting had little effect
+            // and a target below 40% even increased the buffer)
+            int bufferDecreaseDueToWaterStorage = (waterStorageRatio < TargetWaterStorageRatio) ? 0 : ((waterStorageRatio - TargetWaterStorageRatio) / 10);
 
             // Check changes from the previous time
             if (waterCapacity == waterCapacity_prev && waterConsumption == waterConsumption_prev &&
