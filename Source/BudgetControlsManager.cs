@@ -2,6 +2,7 @@
 using ColossalFramework.UI;
 using UnityEngine;
 using ICities;
+using System.Reflection;
 
 namespace Autobudget
 {
@@ -178,145 +179,92 @@ namespace Autobudget
         {
             if (value)
             {
-                CheckControls();
-                UpdateControls();
-                UpdateSliders();
+                // The game repopulates the budget rows when the panel is refreshed. Rebuild the
+                // controls on the next main thread update, after the game is done with that.
+                MainThread.Enqueue(delegate
+                {
+                    if (!IsBudgetPanelVisible()) return;
+
+                    RebuildControls();
+                    UpdateControls();
+                    UpdateSliders();
+                });
             }
         }
 
-        private static void CheckControls()
+        // The game reuses budget rows by position (EconomyPanel.AddEntry) and only names a row when
+        // it creates it. When a service is unlocked, rows shift and their names no longer match the
+        // service they show, so the controls are removed and created again on the right rows.
+        public static void RebuildControls()
         {
-            if (isAutobudgetItemControlsCreated())
+            removeControls();
+
+            if (Singleton<AutobudgetManager>.instance.container.IsCreateControlsOnBudgetPanel)
             {
-                if (Singleton<AutobudgetManager>.instance.container.IsCreateControlsOnBudgetPanel)
-                {
-                    updateControlsPositions();
-                }
-                else
-                {
-                    removeControls();
-                }
-            }
-            else
-            {
-                if (Singleton<AutobudgetManager>.instance.container.IsCreateControlsOnBudgetPanel)
-                {
-                    createControls();
-                }
+                createControls();
             }
         }
 
         private static void createControls()
         {
-            UITabContainer economyContainer = ToolsModifierControl.economyPanel.component.Find<UITabContainer>("EconomyContainer");
-            if (economyContainer != null)
-            {
-                UIPanel budgetPanel = economyContainer.Find<UIPanel>("Budget");
-                if (budgetPanel != null)
-                {
-                    AutobudgetObjectsContainer c = Singleton<AutobudgetManager>.instance.container;
-
-                    foreach (AutobudgetBase obj in c.AllAutobudgetObjects)
-                    {
-                        UIPanel container = budgetPanel.Find<UIPanel>(obj.GetEconomyPanelContainerName());
-                        if (container != null)
-                        {
-                            UIPanel budgetItem = container.Find<UIPanel>(obj.GetBudgetItemName());
-                            if (budgetItem != null)
-                            {
-                                string itemName = obj.GetBudgetItemName();
-                                AutobudgetItemPanel autobudgetPanel = budgetItem.AddUIComponent<AutobudgetItemPanel>();
-                                autobudgetPanel.SetName(itemName);
-                                autobudgetPanel.isChecked = obj.Enabled;
-                                autobudgetPanel.SetCheckCallback(delegate(bool isChecked)
-                                {
-                                    if (!freezeUI)
-                                    {
-                                        // Look the object up when the checkbox changes: the reset buttons in
-                                        // the options replace the container, so a captured object can be stale
-                                        AutobudgetBase current = Singleton<AutobudgetManager>.instance.container.FindByBudgetItemName(itemName);
-                                        if (current != null)
-                                        {
-                                            current.Enabled = isChecked;
-                                        }
-                                        Mod.UpdateUI();
-                                    }
-                                });
-                            }
-                        }
-                    }
-                }
-            }
-        }
-
-        private static void updateControlsPositions()
-        {
             UIPanel budgetPanel = getBudgetPanel();
-            if (budgetPanel != null)
-            {
-                AutobudgetObjectsContainer c = Singleton<AutobudgetManager>.instance.container;
+            if (budgetPanel == null) return;
 
-                foreach (AutobudgetBase obj in c.AllAutobudgetObjects)
+            AutobudgetObjectsContainer c = Singleton<AutobudgetManager>.instance.container;
+
+            foreach (AutobudgetBase obj in c.AllAutobudgetObjects)
+            {
+                string itemName = obj.GetBudgetItemName();
+                if (string.IsNullOrEmpty(itemName)) continue; // Heating has no budget row
+
+                UIComponent budgetRow = findBudgetRow(budgetPanel, obj.GetService(), obj.GetSubService(), itemName);
+                if (budgetRow == null) continue;
+
+                AutobudgetItemPanel autobudgetPanel = budgetRow.AddUIComponent<AutobudgetItemPanel>();
+                autobudgetPanel.SetName(itemName);
+                autobudgetPanel.isChecked = obj.Enabled;
+                autobudgetPanel.SetCheckCallback(delegate(bool isChecked)
                 {
-                    AutobudgetItemPanel autobudgetItem = budgetPanel.Find<AutobudgetItemPanel>(AutobudgetItemPanel.GetControlNameFromItemName(obj.GetBudgetItemName()));
-                    if (autobudgetItem != null)
+                    if (!freezeUI)
                     {
-                        autobudgetItem.UpdatePosition();
+                        // Look the object up when the checkbox changes: the reset buttons in
+                        // the options replace the container, so a captured object can be stale
+                        AutobudgetBase current = Singleton<AutobudgetManager>.instance.container.FindByBudgetItemName(itemName);
+                        if (current != null)
+                        {
+                            current.Enabled = isChecked;
+                        }
+                        Mod.UpdateUI();
                     }
-                }
+                });
             }
         }
 
+        // Removes the controls from every budget row, also from rows that show another service by now
         private static void removeControls()
         {
-            UITabContainer economyContainer = ToolsModifierControl.economyPanel.component.Find<UITabContainer>("EconomyContainer");
-            if (economyContainer != null)
-            {
-                UIPanel budgetPanel = economyContainer.Find<UIPanel>("Budget");
-                if (budgetPanel != null)
-                {
-                    AutobudgetObjectsContainer c = Singleton<AutobudgetManager>.instance.container;
+            UIPanel budgetPanel = getBudgetPanel();
+            if (budgetPanel == null) return;
 
-                    foreach (AutobudgetBase obj in c.AllAutobudgetObjects)
+            foreach (string containerName in budgetContainerNames)
+            {
+                UIComponent container = budgetPanel.Find(containerName);
+                if (container == null) continue;
+
+                foreach (UIComponent row in container.components)
+                {
+                    if (row == null) continue;
+
+                    foreach (AutobudgetItemPanel control in row.GetComponentsInChildren<AutobudgetItemPanel>(true))
                     {
-                        UIPanel container = budgetPanel.Find<UIPanel>(obj.GetEconomyPanelContainerName());
-                        if (container != null)
+                        if (control.parent != null)
                         {
-                            UIPanel budgetItem = container.Find<UIPanel>(obj.GetBudgetItemName());
-                            if (budgetItem != null)
-                            {
-                                string controlName = AutobudgetItemPanel.GetControlNameFromItemName(obj.GetBudgetItemName());
-                                AutobudgetItemPanel autobudgetItemControl = budgetItem.Find<AutobudgetItemPanel>(controlName);
-                                if (autobudgetItemControl != null)
-                                {
-                                    budgetItem.RemoveUIComponent(autobudgetItemControl);
-                                    Component.Destroy(autobudgetItemControl);
-                                }
-                            }
+                            control.parent.RemoveUIComponent(control);
                         }
+                        UnityEngine.Object.Destroy(control.gameObject);
                     }
                 }
             }
-        }
-
-        private static bool isAutobudgetItemControlsCreated()
-        {
-            UITabContainer economyContainer = ToolsModifierControl.economyPanel.component.Find<UITabContainer>("EconomyContainer");
-            if (economyContainer != null)
-            {
-                UIPanel budgetPanel = economyContainer.Find<UIPanel>("Budget");
-                if (budgetPanel != null)
-                {
-                    AutobudgetBase obj = Singleton<AutobudgetManager>.instance.container.AllAutobudgetObjects[0];
-                    string controlName = AutobudgetItemPanel.GetControlNameFromItemName(obj.GetBudgetItemName());
-                    if (budgetPanel.Find<UIPanel>(controlName) != null)
-                    {
-                        return true;
-                    }
-                }
-            }
-
-            return false;
         }
 
         private static void showOptionsPanel(string budgetName)
@@ -348,9 +296,11 @@ namespace Autobudget
             }
         }
 
-        private static void updateCheckBox(UIPanel budgetPanel, string controlName, bool isChecked)
+        private static void updateCheckBox(UIPanel budgetPanel, string itemName, bool isChecked)
         {
-            AutobudgetItemPanel autobudgetItem = budgetPanel.Find<AutobudgetItemPanel>(AutobudgetItemPanel.GetControlNameFromItemName(controlName));
+            if (string.IsNullOrEmpty(itemName)) return;
+
+            AutobudgetItemPanel autobudgetItem = budgetPanel.Find<AutobudgetItemPanel>(AutobudgetItemPanel.GetControlNameFromItemName(itemName));
             if (autobudgetItem != null)
             {
                 autobudgetItem.isChecked = isChecked;
@@ -367,23 +317,19 @@ namespace Autobudget
                 freezeUI = true;
                 foreach (AutobudgetBase obj in c.AllAutobudgetObjects)
                 {
-                    // Heating has no budget item of its own
+                    // Heating has no budget row of its own
                     if (string.IsNullOrEmpty(obj.GetBudgetItemName())) continue;
 
-                    UIComponent budgetItem = budgetPanel.Find(obj.GetBudgetItemName());
-                    if (budgetItem != null)
+                    // Autobudget sets the day and the night budget, so update both sliders
+                    foreach (bool isNight in new bool[] { false, true })
                     {
-                        // Autobudget sets the day and the night budget, so update both sliders
-                        foreach (bool isNight in new bool[] { false, true })
-                        {
-                            UISlider slider = budgetItem.Find<UISlider>(isNight ? "NightSlider" : "DaySlider");
-                            if (slider == null) continue;
+                        UISlider slider = GetBudgetSlider(obj.GetService(), obj.GetSubService(), obj.GetBudgetItemName(), isNight);
+                        if (slider == null) continue;
 
-                            int updatedValue = Singleton<EconomyManager>.instance.GetBudget(obj.GetService(), obj.GetSubService(), isNight);
-                            if (slider.value != updatedValue)
-                            {
-                                slider.value = updatedValue;
-                            }
+                        int updatedValue = Singleton<EconomyManager>.instance.GetBudget(obj.GetService(), obj.GetSubService(), isNight);
+                        if (slider.value != updatedValue)
+                        {
+                            slider.value = updatedValue;
                         }
                     }
                 }
@@ -396,31 +342,88 @@ namespace Autobudget
 
         #region Helpers
 
-        public static UISlider GetBudgetSlider(string EconomyPanelContainerName, string budgetItemName, bool isNight)
+        private static readonly string[] budgetContainerNames = { "ServicesBudgetContainer", "SubServicesBudgetContainer" };
+
+        // BudgetItem keeps the service of a row in private fields
+        private static readonly FieldInfo budgetItemServiceField =
+            typeof(BudgetItem).GetField("m_Service", BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public);
+        private static readonly FieldInfo budgetItemSubServiceField =
+            typeof(BudgetItem).GetField("m_SubService", BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public);
+
+        // Finds the budget row that shows the given service. Rows are matched on the service
+        // of their BudgetItem, because the names of the rows can be stale (see RebuildControls).
+        // Falls back to the row name if the BudgetItem fields cannot be read.
+        private static UIComponent findBudgetRow(UIPanel budgetPanel, ItemClass.Service service, ItemClass.SubService subService, string fallbackItemName)
         {
-            UIPanel budgetPanel = getBudgetPanel();
-            if (budgetPanel != null)
+            if (budgetItemServiceField == null || budgetItemSubServiceField == null)
             {
-                UIComponent container = budgetPanel.Find(EconomyPanelContainerName); // ServicesBudgetContainer, SubServicesBudgetContainer
-                if (container != null)
+                return findBudgetRowByName(budgetPanel, fallbackItemName);
+            }
+
+            UIComponent serviceOnlyMatch = null;
+
+            foreach (string containerName in budgetContainerNames)
+            {
+                UIComponent container = budgetPanel.Find(containerName);
+                if (container == null) continue;
+
+                foreach (UIComponent row in container.components)
                 {
-                    UIComponent budgetItem = container.Find(budgetItemName);
-                    if (budgetItem != null)
+                    if (row == null) continue;
+
+                    BudgetItem budgetItem = row.GetComponent<BudgetItem>();
+                    if (budgetItem == null) continue;
+
+                    ItemClass.Service rowService = (ItemClass.Service)budgetItemServiceField.GetValue(budgetItem);
+                    if (rowService != service) continue;
+
+                    ItemClass.SubService rowSubService = (ItemClass.SubService)budgetItemSubServiceField.GetValue(budgetItem);
+                    if (rowSubService == subService) return row;
+
+                    // In case the game gives a row a sub service where the budget has none
+                    if (subService == ItemClass.SubService.None && serviceOnlyMatch == null)
                     {
-                        // List of controls:
-                        // SliderBackground (ColossalFramework.UI.UISlicedSprite)
-                        // Icon (ColossalFramework.UI.UISprite)
-                        // DaySlider (ColossalFramework.UI.UISlider)
-                        // NightPercentage (ColossalFramework.UI.UILabel)
-                        // DayPercentage (ColossalFramework.UI.UILabel)
-                        // Total (ColossalFramework.UI.UILabel)
-                        // NightSlider (ColossalFramework.UI.UISlider)
-                        return budgetItem.Find<UISlider>(isNight ? "NightSlider" : "DaySlider");
+                        serviceOnlyMatch = row;
                     }
                 }
             }
 
+            return serviceOnlyMatch;
+        }
+
+        private static UIComponent findBudgetRowByName(UIPanel budgetPanel, string itemName)
+        {
+            if (string.IsNullOrEmpty(itemName)) return null;
+
+            foreach (string containerName in budgetContainerNames)
+            {
+                UIComponent container = budgetPanel.Find(containerName);
+                if (container == null) continue;
+
+                UIComponent row = container.Find(itemName);
+                if (row != null) return row;
+            }
+
             return null;
+        }
+
+        public static UISlider GetBudgetSlider(ItemClass.Service service, ItemClass.SubService subService, string fallbackItemName, bool isNight)
+        {
+            UIPanel budgetPanel = getBudgetPanel();
+            if (budgetPanel == null) return null;
+
+            UIComponent budgetRow = findBudgetRow(budgetPanel, service, subService, fallbackItemName);
+            if (budgetRow == null) return null;
+
+            // List of controls:
+            // SliderBackground (ColossalFramework.UI.UISlicedSprite)
+            // Icon (ColossalFramework.UI.UISprite)
+            // DaySlider (ColossalFramework.UI.UISlider)
+            // NightPercentage (ColossalFramework.UI.UILabel)
+            // DayPercentage (ColossalFramework.UI.UILabel)
+            // Total (ColossalFramework.UI.UILabel)
+            // NightSlider (ColossalFramework.UI.UISlider)
+            return budgetRow.Find<UISlider>(isNight ? "NightSlider" : "DaySlider");
         }
 
         public static bool IsBudgetPanelVisible()

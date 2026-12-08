@@ -83,26 +83,26 @@ namespace Autobudget
             em.SetBudget(GetService(), GetSubService(), newBudget, true);
 
             // The budget sliders are UI, so update them on the main thread
-            string containerName = GetEconomyPanelContainerName();
             string itemName = GetBudgetItemName();
             ItemClass.Service service = GetService();
             ItemClass.SubService subService = GetSubService();
             MainThread.Enqueue(delegate
             {
-                syncBudgetSlider(containerName, itemName, service, subService, false);
-                syncBudgetSlider(containerName, itemName, service, subService, true);
+                syncBudgetSlider(itemName, service, subService, false);
+                syncBudgetSlider(itemName, service, subService, true);
             });
         }
 
         // Main thread only. The slider is set to the budget as it is now, not to the value
         // that was queued: moving a slider makes the game set that budget, so a stale value
         // would overwrite a newer budget and look like a manual change.
-        private static void syncBudgetSlider(string containerName, string itemName,
+        private static void syncBudgetSlider(string itemName,
             ItemClass.Service service, ItemClass.SubService subService, bool isNight)
         {
             if (!BudgetControlsManager.IsBudgetPanelVisible()) return;
 
-            UISlider slider = BudgetControlsManager.GetBudgetSlider(containerName, itemName, isNight);
+            // The row is looked up by service: a slider found by row name could belong to another service
+            UISlider slider = BudgetControlsManager.GetBudgetSlider(service, subService, itemName, isNight);
             if (slider == null) return;
 
             int budget = Singleton<EconomyManager>.instance.GetBudget(service, subService, isNight);
