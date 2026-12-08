@@ -197,7 +197,7 @@ namespace Autobudget
                 BudgetControlsManager.UpdateControls();
             });
 
-            addLabelToSlider(UI_Electricity_Buffer = (UISlider)electricityGroup.AddSlider("Buffer", 0, 10, 1, am.container.AutobudgetElectricity.AutobudgetBuffer, delegate (float val)
+            addLabelToSlider(UI_Electricity_Buffer = (UISlider)electricityGroup.AddSlider("Buffer", 0, 25, 1, am.container.AutobudgetElectricity.AutobudgetBuffer, delegate (float val)
             {
                 if (!freezeUI) am.container.AutobudgetElectricity.AutobudgetBuffer = (int)val;
             }), "%");
