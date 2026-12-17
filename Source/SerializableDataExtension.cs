@@ -9,7 +9,7 @@ namespace Autobudget
     public class SerializableDataExtension : ISerializableDataExtension
     {
         public const string DataID = "ComprehensiveAutoBudgetMod";
-        public const uint DataVersion = 6;
+        public const uint DataVersion = 7;
         public static uint LastReadDataVersion = 0;
         private ISerializableData serializedData;
 

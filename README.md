@@ -10,7 +10,7 @@ Autobudget target services:
 - Heating
 - Garbage
 - Healthcare and Deathcare
-- Education
+- Education (including universities and campus areas)
 - Police and Banks
 - Fire service and Disaster response
 - Industry areas, Warehouses and Fishing industry
@@ -105,6 +105,12 @@ Mod is trying to set the budget value so that there is at least one ambulance wa
 
 **Elementary / High school**\
 Set the target education rate for each type of education. For example, if you set 70%, the mod will try to set the budget to educate 70% of people and leave 30% uneducated. Because budget cannot be set for each type of education individually, the maximum value of budget is chosen. That means, for example, if you set 70%, you will actually have 70% or more (but not less) of your people educated.
+
+**University**\
+Set the target university education rate (universities and campus areas). Set it to 0% to ignore university education.
+
+**Minimum budget**\
+Set the minimum value of education budget. Libraries and campus areas share the education budget, so raise this value to keep them working well.
 
 **Maximum budget**\
 Set the maximum value of education budget.

@@ -38,6 +38,8 @@ namespace Autobudget
         private UICheckBox UI_Education_Enabled;
         private UISlider UI_Education_ElementaryRate;
         private UISlider UI_Education_HighRate;
+        private UISlider UI_Education_UniversityRate;
+        private UISlider UI_Education_MinBudget;
         private UISlider UI_Education_MaxBudget;
 
         private UICheckBox UI_Police_Enabled;
@@ -128,6 +130,8 @@ namespace Autobudget
             UI_Education_Enabled.isChecked = c.AutobudgetEducation.Enabled;
             UI_Education_ElementaryRate.value = c.AutobudgetEducation.ElementaryEducationTargetRate;
             UI_Education_HighRate.value = c.AutobudgetEducation.HighEducationTargetRate;
+            UI_Education_UniversityRate.value = c.AutobudgetEducation.UniversityEducationTargetRate;
+            UI_Education_MinBudget.value = c.AutobudgetEducation.BudgetMinValue;
             UI_Education_MaxBudget.value = c.AutobudgetEducation.BudgetMaxValue;
 
             UI_Police_Enabled.isChecked = c.AutobudgetPolice.Enabled;
@@ -359,7 +363,21 @@ namespace Autobudget
             addLabelToSlider(UI_Education_HighRate, "%");
             UI_Education_HighRate.tooltip = "Target high school education rate";
 
-            UI_Education_MaxBudget = (UISlider)educationGroup.AddSlider("Maximum budget", 50, 150, 1, am.container.AutobudgetEducation.BudgetMaxValue, delegate (float val)
+            UI_Education_UniversityRate = (UISlider)educationGroup.AddSlider("University education", 0, 100, 5, am.container.AutobudgetEducation.UniversityEducationTargetRate, delegate (float val)
+            {
+                if (!freezeUI) am.container.AutobudgetEducation.UniversityEducationTargetRate = (int)val;
+            });
+            addLabelToSlider(UI_Education_UniversityRate, "%");
+            UI_Education_UniversityRate.tooltip = "Target university education rate (universities and campus areas), 0% = not used";
+
+            UI_Education_MinBudget = (UISlider)educationGroup.AddSlider("Minimum budget", 50, 150, 1, am.container.AutobudgetEducation.BudgetMinValue, delegate (float val)
+            {
+                if (!freezeUI) am.container.AutobudgetEducation.BudgetMinValue = (int)val;
+            });
+            addLabelToSlider(UI_Education_MinBudget, "%");
+            UI_Education_MinBudget.tooltip = "Budget will not be lowered below this value. Libraries and campus areas share the education budget: raise this to protect them";
+
+            UI_Education_MaxBudget =(UISlider)educationGroup.AddSlider("Maximum budget", 50, 150, 1, am.container.AutobudgetEducation.BudgetMaxValue, delegate (float val)
             {
                 if (!freezeUI) am.container.AutobudgetEducation.BudgetMaxValue = (int)val;
             });
