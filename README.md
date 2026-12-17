@@ -13,7 +13,7 @@ Autobudget target services:
 - Education
 - Police and Banks
 - Fire service and Disaster response
-- Industry and Warehouses
+- Industry areas, Warehouses and Fishing industry
 - Road maintenance and Snow dumps
 - Taxi
 - Mail
@@ -146,7 +146,7 @@ Set the minimum value of industry budget.
 Set the maximum value of industry budget.
 
 *Note*\
-Mod is trying to set the budget value so that there is at least one truck waiting in each of the industry facilities or warehouses.
+Mod is trying to set the budget value so that there is at least one truck waiting in each of the warehouses, extractors, processing facilities (including unique factories), fishing harbors and fish farms. The fishing budget follows the industry budget.
 
 
 ### Road maintenance and snow dumps

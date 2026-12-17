@@ -60,9 +60,20 @@ namespace Autobudget
 
         protected override void setAutobudget()
         {
-            int industryBudget = getBudgetForVehicles(typeof(WarehouseAI), 1, BudgetMinValue, BudgetMaxValue);
+            // At least one truck waiting in each warehouse, extractor and processing facility
+            // (including unique factories), and in each fishing harbor and fish farm.
+            // The fishing budget follows the industry budget (EconomyManager.SetBudget).
+            int warehouseBudget = getBudgetForVehicles(typeof(WarehouseAI), 1, BudgetMinValue, BudgetMaxValue);
+            int extractingBudget = getBudgetForVehicles(typeof(ExtractingFacilityAI), 1, BudgetMinValue, BudgetMaxValue,
+                false, ItemClass.Service.None, null, true);
+            int processingBudget = getBudgetForVehicles(typeof(ProcessingFacilityAI), 1, BudgetMinValue, BudgetMaxValue,
+                false, ItemClass.Service.None, null, true);
+            int fishingHarborBudget = getBudgetForVehicles(typeof(FishingHarborAI), 1, BudgetMinValue, BudgetMaxValue,
+                false, ItemClass.Service.Fishing, null, true);
+            int fishFarmBudget = getBudgetForVehicles(typeof(FishFarmAI), 1, BudgetMinValue, BudgetMaxValue,
+                false, ItemClass.Service.Fishing, null, true);
 
-            setBudget(industryBudget);
+            setBudget(Mathf.Max(warehouseBudget, extractingBudget, processingBudget, fishingHarborBudget, fishFarmBudget));
         }
     }
 }

@@ -64,6 +64,16 @@ namespace Autobudget
             {
                 return isSecondary ? 0 : CountVehiclesInUse(ref bld, TransferManager.TransferReason.Cash);
             }
+            // Industry areas: the own vehicles are the output trucks
+            if (bld.Info.m_buildingAI is ExtractingFacilityAI || bld.Info.m_buildingAI is ProcessingFacilityAI)
+            {
+                return isSecondary ? 0 : CountVehiclesInUse(ref bld, TransferManager.TransferReason.None);
+            }
+            // Fishing: only the fish trucks, not the boats of a harbor
+            if (bld.Info.m_buildingAI is FishingHarborAI || bld.Info.m_buildingAI is FishFarmAI)
+            {
+                return isSecondary ? 0 : CountVehiclesInUse(ref bld, TransferManager.TransferReason.Fish);
+            }
 
             return 0;
         }
@@ -153,6 +163,22 @@ namespace Autobudget
             if (bld.Info.m_buildingAI is BankOfficeAI)
             {
                 return isSecondary ? 0 : (bld.Info.m_buildingAI as BankOfficeAI).m_collectingVanCount;
+            }
+            if (bld.Info.m_buildingAI is ExtractingFacilityAI)
+            {
+                return isSecondary ? 0 : (bld.Info.m_buildingAI as ExtractingFacilityAI).m_outputVehicleCount;
+            }
+            if (bld.Info.m_buildingAI is ProcessingFacilityAI)
+            {
+                return isSecondary ? 0 : (bld.Info.m_buildingAI as ProcessingFacilityAI).m_outputVehicleCount;
+            }
+            if (bld.Info.m_buildingAI is FishingHarborAI)
+            {
+                return isSecondary ? 0 : (bld.Info.m_buildingAI as FishingHarborAI).m_outputVehicleCount;
+            }
+            if (bld.Info.m_buildingAI is FishFarmAI)
+            {
+                return isSecondary ? 0 : (bld.Info.m_buildingAI as FishFarmAI).m_outputVehicleCount;
             }
 
             throw new Exception("getNormalVehicleCapacity from " + bld.Info.name + " is not implemented.");
