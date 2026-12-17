@@ -11,7 +11,7 @@ Autobudget target services:
 - Garbage
 - Healthcare and Deathcare
 - Education
-- Police
+- Police and Banks
 - Fire service and Disaster response
 - Industry and Warehouses
 - Road maintenance and Snow dumps
@@ -119,7 +119,7 @@ Set the minimum value of police budget.
 Set the maximum value of police budget.
 
 *Note*\
-Mod is trying to set the budget value so that there is at least one patrol car waiting in each of the police stations, and at least one police helicopter waiting in each of the heli depots.
+Mod is trying to set the budget value so that there is at least one patrol car waiting in each of the police stations, at least one police helicopter waiting in each of the heli depots, and at least one cash van waiting in each of the banks.
 
 
 ### Fire service and Disaster response

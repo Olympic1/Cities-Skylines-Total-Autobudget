@@ -63,8 +63,10 @@ namespace Autobudget
         {
             int stationsBudget = getBudgetForVehicles(typeof(PoliceStationAI), 1, BudgetMinValue, BudgetMaxValue);
             int helicopterBudget = getBudgetForVehicles(typeof(HelicopterDepotAI), 1, BudgetMinValue, BudgetMaxValue);
+            // Banks (Financial Districts) share the police budget: at least one cash van waiting
+            int bankBudget = getBudgetForVehicles(typeof(BankOfficeAI), 1, BudgetMinValue, BudgetMaxValue);
 
-            setBudget(Math.Max(stationsBudget, helicopterBudget));
+            setBudget(Math.Max(Math.Max(stationsBudget, helicopterBudget), bankBudget));
         }
     }
 }

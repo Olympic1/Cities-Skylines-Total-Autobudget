@@ -60,6 +60,10 @@ namespace Autobudget
             {
                 return isSecondary ? 0 : CountVehiclesInUse(ref bld, TransferManager.TransferReason.None);
             }
+            if (bld.Info.m_buildingAI is BankOfficeAI)
+            {
+                return isSecondary ? 0 : CountVehiclesInUse(ref bld, TransferManager.TransferReason.Cash);
+            }
 
             return 0;
         }
@@ -145,6 +149,10 @@ namespace Autobudget
             if (bld.Info.m_buildingAI is HelicopterDepotAI)
             {
                 return isSecondary ? 0 : (bld.Info.m_buildingAI as HelicopterDepotAI).m_helicopterCount;
+            }
+            if (bld.Info.m_buildingAI is BankOfficeAI)
+            {
+                return isSecondary ? 0 : (bld.Info.m_buildingAI as BankOfficeAI).m_collectingVanCount;
             }
 
             throw new Exception("getNormalVehicleCapacity from " + bld.Info.name + " is not implemented.");
