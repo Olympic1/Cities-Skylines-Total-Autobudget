@@ -134,7 +134,7 @@ Set the maximum value of fire service budget.
 Set the minimum number of trucks waiting in each of the fire stations.
 
 *Note*\
-Mod is trying to set the budget value so that there is at least one truck and one helicopter waiting in each of disaster response buildings, and at least one fire helicopter waiting in each of the heli depot.
+Mod is trying to set the budget value so that there is at least one truck and one helicopter waiting in each of disaster response buildings, and at least one fire helicopter waiting in each of the heli depot. The disaster response budget is set to the same value as the fire service budget.
 
 
 ### Industry

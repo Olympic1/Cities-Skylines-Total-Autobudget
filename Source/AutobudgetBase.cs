@@ -69,7 +69,14 @@ namespace Autobudget
         public abstract ItemClass.SubService GetSubService();
 
         protected abstract void setAutobudget();
-        
+
+        // Services whose budget the game's budget slider sets together with this one, but
+        // EconomyManager.SetBudget does not (e.g. disaster response with the fire department)
+        protected virtual ItemClass.Service[] getLinkedServices()
+        {
+            return new ItemClass.Service[0];
+        }
+
         protected void setBudget(int newBudget)
         {
             if (newBudget == -1) return;
@@ -81,6 +88,12 @@ namespace Autobudget
             EconomyManager em = Singleton<EconomyManager>.instance;
             em.SetBudget(GetService(), GetSubService(), newBudget, false);
             em.SetBudget(GetService(), GetSubService(), newBudget, true);
+
+            foreach (ItemClass.Service linkedService in getLinkedServices())
+            {
+                em.SetBudget(linkedService, ItemClass.SubService.None, newBudget, false);
+                em.SetBudget(linkedService, ItemClass.SubService.None, newBudget, true);
+            }
 
             // The budget sliders are UI, so update them on the main thread
             string itemName = GetBudgetItemName();

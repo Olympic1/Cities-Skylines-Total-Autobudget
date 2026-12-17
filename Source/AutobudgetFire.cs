@@ -62,6 +62,14 @@ namespace Autobudget
             return ItemClass.SubService.None;
         }
 
+        // The fire department budget slider also sets the disaster response budget, but
+        // EconomyManager.SetBudget does not. Without this the disaster response buildings
+        // kept their old budget, while their vehicles were calculated with the fire budget.
+        protected override ItemClass.Service[] getLinkedServices()
+        {
+            return new ItemClass.Service[] { ItemClass.Service.Disaster };
+        }
+
         protected override void setAutobudget()
         {
             int fireBudget = getBudgetForVehicles(typeof(FireStationAI), FireTrucksExcessNum, BudgetMinValue, BudgetMaxValue);
